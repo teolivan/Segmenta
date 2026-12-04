@@ -537,3 +537,48 @@ SELECT
 
 FROM total_summary t
 CROSS JOIN duplicate_summary d;
+
+# Query to check for cancelled invoices and their quantities in the raw_transactions table
+SELECT
+    COUNT(*) AS total_records,
+
+    COUNT(*) FILTER (
+        WHERE invoice_id ILIKE 'C%'
+    ) AS cancelled_records,
+
+    COUNT(DISTINCT invoice_id) FILTER (
+        WHERE invoice_id ILIKE 'C%'
+    ) AS unique_cancelled_invoices,
+
+    ROUND(
+        100.0 * COUNT(*) FILTER (
+            WHERE invoice_id ILIKE 'C%'
+        ) / COUNT(*),
+        2
+    ) AS cancellation_percentage,
+
+    COUNT(*) FILTER (
+        WHERE quantity < 0
+    ) AS negative_quantity_records,
+
+    COUNT(*) FILTER (
+        WHERE invoice_id ILIKE 'C%'
+        AND quantity < 0
+    ) AS cancelled_negative_quantity,
+
+    COUNT(*) FILTER (
+        WHERE invoice_id ILIKE 'C%'
+        AND quantity > 0
+    ) AS cancelled_positive_quantity,
+
+    COUNT(*) FILTER (
+        WHERE invoice_id ILIKE 'C%'
+        AND quantity = 0
+    ) AS cancelled_zero_quantity,
+
+    COUNT(*) FILTER (
+        WHERE invoice_id NOT ILIKE 'C%'
+        AND quantity < 0
+    ) AS non_cancelled_negative_quantity
+
+FROM public.raw_transactions;

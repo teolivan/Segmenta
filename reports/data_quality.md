@@ -537,40 +537,242 @@ Data Cleaning Decision Log.
 
 There are both cancelled records as well as invoices present in the dataset.
 
+## 7. Cancelled Transactions and Returns
+
+The dataset contains both standard and cancelled
+transaction records, as well as observations with
+negative quantities.
+
+The purpose of this assessment is to investigate
+the frequency, consistency and analytical implications
+of cancellations, returns and other transaction
+adjustments.
+
 ### 7.1 Results
 
 | Metric | Result |
 |---|---:|
-| Cancelled transaction records | 19494 |
-| Unique cancelled invoices | 8293 |
-| Cancellation record percentage | est 00.02% |
-| Records with negative quantities | 22950 |
-| Cancelled records with negative quantities | TBD |
+| Total transaction records | 1,067,371 |
+| Cancelled transaction records | 19,494 |
+| Unique cancelled invoices | 8,293 |
+| Cancellation record percentage | 1.83% |
+| Non-cancelled transaction records | 1,047,877 |
+| Records with negative quantities | 22,950 |
+| Negative quantity percentage | 2.15% |
+| Cancelled records with negative quantities | 19493 |
+| Cancelled records with positive quantities | 1 |
+| Cancelled records with zero quantities | 0 |
+| Non-cancelled records with negative quantities | 3457 |
+
+The cancellation record percentage represents the
+proportion of transaction records associated with
+cancellation invoice identifiers relative to the
+total number of transaction records.
+
+It should not be interpreted as the percentage of
+customer orders that were cancelled.
 
 ### 7.2 Interpretation
 
-TBD
+The assessment identified 19,494 cancelled transaction
+records associated with 8,293 unique cancelled invoices.
+
+Cancelled transaction records represent approximately
+1.83% of the original dataset.
+
+Additionally, 22,950 transaction records contain
+negative quantities, representing approximately
+2.15% of all observations.
+
+The number of records containing negative quantities
+exceeds the number of cancelled transaction records.
+
+This indicates that negative quantities are not
+exclusively associated with cancellation identifiers.
+
+Negative quantities may represent several types of
+business events, including:
+
+- Product returns.
+- Order cancellations.
+- Inventory adjustments.
+- Damaged or missing products.
+- Administrative corrections.
+- Potential data entry errors.
+
+The presence of cancelled transactions and negative
+quantities does not necessarily indicate poor data
+quality, as these observations may represent legitimate
+retail operations.
+
+However, appropriate transaction classification is
+necessary to prevent misleading interpretations of
+customer purchasing behaviour and financial performance.
+
+Further investigation is required to determine the
+relationship between cancellation identifiers,
+negative quantities and other transaction
+characteristics.
 
 ### 7.3 Business and Analytical Impact
 
-TBD
+Cancelled transactions and returns may influence
+several of the primary analytical objectives of
+the Segmenta project.
 
-Consider the impact on:
+| Analytical Task | Potential Impact | Suggested Treatment |
+|---|---|---|
+| Gross revenue | Returns and cancellations may distort gross sales calculations. | Calculate gross sales using eligible positive sales transactions. |
+| Net revenue | Excluding valid returns may overestimate realized revenue. | Include relevant signed sales and return values. |
+| Customer spending | Cancelled purchases may overestimate actual customer spending. | Calculate gross and net customer monetary values separately. |
+| Purchase frequency | Counting cancellation invoices as purchases may inflate purchase frequency. | Count distinct eligible purchase invoices. |
+| Customer recency | Cancellation dates may incorrectly represent recent purchasing activity. | Calculate recency using valid purchase transactions. |
+| Customer segmentation | Returns may distort customer behavioural and monetary features. | Develop separate purchasing and return-related features. |
+| Customer churn prediction | Cancellation activity may incorrectly indicate continued purchasing activity. | Distinguish purchases from returns and cancellations. |
+| Customer lifetime value | Ignoring returns may overestimate future customer value. | Account for relevant returns in monetary estimates. |
+| Return behaviour | Excluding returns removes potentially valuable behavioural information. | Preserve and analyse return-related transactions separately. |
+| Revenue forecasting | Returns and adjustments may influence historical revenue patterns. | Define consistent gross and net revenue measures. |
+| Product performance | Returns may distort estimates of product demand. | Distinguish gross quantities sold from returned quantities. |
 
-- Gross revenue
-- Net revenue
-- Customer spending
-- Purchase frequency
-- Customer lifetime value
-- Return behaviour
+#### Gross Sales Value
+
+Gross sales value represents the total monetary value
+of eligible sales transactions before deductions for
+returns and cancellations.
+
+#### Net Transaction Value
+
+Net transaction value represents the signed monetary
+contribution of eligible sales, returns and other
+relevant transaction adjustments.
+
+Both measures will be maintained separately to provide
+a more comprehensive understanding of business
+performance.
 
 ### 7.4 Proposed Treatment
 
-TBD
+Cancelled transactions and negative quantities will
+be investigated and classified according to their
+business context.
+
+A universal removal strategy will not be applied.
+
+| Transaction Category | Proposed Treatment |
+|---|---|
+| Standard purchase transactions | Retain for purchasing and revenue analysis. |
+| Cancelled transactions | Preserve and classify separately. |
+| Confirmed product returns | Retain for net revenue and return behaviour analysis. |
+| Negative quantities without cancellation identifiers | Investigate and classify according to business context. |
+| Cancelled transactions with positive quantities | Investigate potential inconsistencies. |
+| Administrative adjustments | Separate from standard merchandise transactions where appropriate. |
+| Confirmed erroneous observations | Correct where possible or exclude from relevant analytical datasets. |
+| Unresolved transactions | Flag for further investigation. |
+
+#### Transaction Classification
+
+Additional features may be introduced during
+preprocessing to distinguish transaction categories.
+
+Proposed features include:
+
+- is_cancelled
+- is_negative_quantity
+- is_return
+- is_purchase
+- is_administrative_adjustment
+- transaction_type
+- transaction_value
+
+Cancellation and negative quantity indicators will
+initially be derived from observable transaction
+attributes.
+
+Return and administrative classifications will be
+assigned only where sufficient supporting evidence
+is available.
+
+#### Task-Specific Treatment
+
+For customer segmentation and RFM analysis:
+
+- Calculate recency using valid purchase dates.
+- Calculate frequency using distinct purchase invoices.
+- Calculate gross and net monetary values separately.
+- Develop additional return-related customer features.
+
+For customer churn prediction:
+
+- Define customer inactivity using valid purchasing
+  activity.
+- Avoid treating cancellations and returns as new
+  purchases.
+- Investigate whether return behaviour provides
+  predictive information.
+
+For customer lifetime value estimation:
+
+- Account for relevant returns and cancellations.
+- Distinguish gross spending from net customer value.
+- Avoid overstating customer monetary contributions.
+
+For revenue and product analysis:
+
+- Maintain separate gross and net sales measures.
+- Analyse returned quantities separately.
+- Distinguish merchandise sales from administrative
+  and financial adjustments.
+
+All original transaction records will be preserved
+within the raw data layer.
 
 ### 7.5 Justification
 
-TBD
+Automatically removing cancelled transactions and
+negative quantities may result in the loss of valuable
+business information.
+
+Returns and cancellations represent important aspects
+of retail operations and may provide insights into:
+
+- Customer satisfaction.
+- Purchasing behaviour.
+- Product quality.
+- Customer retention.
+- Financial performance.
+- Product return patterns.
+
+However, these observations must be interpreted
+carefully, as the underlying reasons for returns
+and cancellations are not explicitly recorded.
+
+Treating cancelled transactions as standard purchases
+may distort customer purchasing frequency, recency,
+monetary values and revenue calculations.
+
+Conversely, excluding all returns and cancellations
+may overestimate net revenue and customer lifetime
+value while removing potentially useful behavioural
+information.
+
+The proposed approach therefore prioritizes:
+
+1. Preservation of legitimate business transactions.
+2. Accurate financial calculations.
+3. Appropriate transaction classification.
+4. Reliable customer behavioural features.
+5. Task-specific preprocessing.
+6. Mitigation of potential analytical bias.
+7. Reproducibility and transparency.
+
+The effectiveness of the selected treatment strategy
+will be evaluated through post-preprocessing validation
+and comparisons of gross revenue, net revenue,
+customer spending and transaction distributions.
+
+All implemented decisions will be documented in the
+Data Cleaning Decision Log.
+
 
 ## 8. Numerical Validity Assessment
 
