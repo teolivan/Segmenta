@@ -26,13 +26,109 @@ analysis and machine learning.
 
 ### Key Findings
 
-- TBD
-- TBD
-- TBD
+- **Missing customer identifiers:** Missing customer IDs
+  represent an important limitation for customer-level
+  analytics, particularly customer segmentation, churn
+  prediction and customer lifetime value estimation.
+
+- **Potential duplicate records:** Duplicate observations
+  require investigation to prevent the potential
+  overestimation of revenue, transaction frequency and
+  customer purchasing behaviour.
+
+- **Returns and cancellations:** Cancelled transactions
+  and negative quantities require appropriate classification
+  to distinguish legitimate business events from potential
+  data quality issues.
+
+- **Numerical variability:** Transaction quantities and
+  unit prices exhibit substantial variability and extreme
+  values, requiring contextual investigation and
+  task-specific outlier treatment.
+
+- **Product description consistency:** A total of 1,212
+  product identifiers are associated with multiple
+  descriptions, affecting 419,803 transaction records.
+  This represents a significant consistency concern for
+  product-level analysis and reporting.
+
+- **Customer identifier consistency:** No format violations
+  were identified among non-null customer identifiers.
+
+- **Invoice-to-customer consistency:** No invoices were
+  associated with multiple distinct non-null customer
+  identifiers, supporting the reliability of customer-level
+  transaction attribution.
+
+- **Structural consistency:** A limited number of
+  non-standard identifiers and potential temporal and
+  logical exceptions require further investigation.
+
+- **Potential sources of bias:** Missing customer
+  identifiers, geographic concentration, historical
+  purchasing behaviour and the limited observation period
+  may influence the representativeness and generalizability
+  of analytical results.
+
+- **Data preservation:** Statistical outliers and
+  non-standard transactions should not automatically
+  be removed, as they may represent legitimate and
+  valuable business information.
 
 ### Overall Data Quality Assessment
 
-TBD
+**Overall Data Quality Rating: Moderate**
+
+**Analytical Suitability: Conditionally Suitable**
+
+The data quality assessment indicates that the Online
+Retail II dataset provides a valuable foundation for
+customer intelligence and predictive analytics.
+
+The dataset demonstrates satisfactory structural and
+relational consistency in several areas, particularly
+customer identifier formats and invoice-to-customer
+relationships.
+
+However, missing customer identifiers, potential duplicate
+records, product description inconsistencies, extreme
+numerical observations and transaction classification
+challenges represent important data quality considerations.
+
+These issues may influence the accuracy, reliability
+and interpretability of downstream analytical results
+if they are not appropriately addressed.
+
+Despite the identified limitations, the dataset remains
+conditionally suitable for the primary objectives of
+the Segmenta project, including:
+
+- Customer segmentation.
+- RFM analysis.
+- Customer churn prediction.
+- Customer lifetime value estimation.
+- Revenue analysis and forecasting.
+- Product performance analysis.
+
+The identified data quality issues do not necessarily
+prevent further analysis. However, they require a
+systematic and reproducible preprocessing strategy
+that considers the specific requirements of each
+analytical task.
+
+The preprocessing stage will prioritize data integrity,
+business context, information preservation and the
+mitigation of potential analytical bias.
+
+All preprocessing decisions will be documented,
+implemented through reproducible SQL and Python
+workflows, and evaluated through post-preprocessing
+data quality validation.
+
+The dataset is therefore considered suitable for
+progression to the preprocessing stage, subject to
+the investigation and treatment of the identified
+data quality issues.
 
 ## 3. Dataset Description
 
@@ -106,46 +202,207 @@ The following data quality dimensions are evaluated:
 
 ## 5. Missing Value Analysis
 
-### 5.1 Results
-
-| Feature | Missing Count | Missing Percentage |
-|---|---:|---:|
-| invoice_id | 0 | 00.00% |
-| stock_code | 0 | 00.00% |
-| description | 4382 | 00.41% |
-| quantity | 0 | 00.00% |
-| invoice_date | 0 | 00.00% |
-| unit_price | 0 | 00.00% |
-| customer_id | 243007 | 22.76% |
-| country | 0 | 00.00% |
-
 ### 5.2 Visualization
 
-![alt text](image.png)
+#### Figure 5.1 — Missing Value Distribution
+
+![Missing Value Distribution](image.png)
+
+The visualization illustrates the distribution of missing
+values across the dataset features, highlighting customer_id
+as the feature with the highest proportion of missing values.
 
 ### 5.3 Interpretation
 
-There are many missing values in the customer_id column, and a few in the description column. There are no other missing values.
+The missing value assessment indicates that six of the eight
+original dataset features are fully populated.
+
+Missing values were identified in two features:
+
+- customer_id: 243,007 missing values (22.76%).
+- description: 4,382 missing values (0.41%).
+
+The customer_id feature presents the most significant
+completeness concern, with more than one-fifth of all
+transaction records lacking a customer identifier.
+
+Missing customer identifiers may represent anonymous
+purchases, unregistered customers or incomplete transaction
+recording. However, the underlying cause cannot be
+determined from the available information alone.
+
+The description feature exhibits a relatively low
+proportion of missing values. Since stock_code contains
+no missing values, product identification remains possible
+through the existing product identifiers.
+
+Overall, the dataset demonstrates satisfactory completeness
+across most features. However, the substantial proportion
+of missing customer identifiers represents an important
+limitation for customer-level analytics.
 
 ### 5.4 Business and Analytical Impact
 
-TBD
+The impact of missing values varies depending on the
+analytical objective and the importance of the affected
+features.
 
-Consider how missing values may affect:
+| Analytical Task | Impact | Severity |
+|---|---|---|
+| Customer segmentation | Transactions without customer identifiers cannot be attributed to individual customers. | High |
+| RFM analysis | Recency, frequency and monetary values cannot be calculated reliably for unidentified customers. | High |
+| Customer churn prediction | Missing identifiers prevent the construction of individual customer purchasing histories. | High |
+| Customer lifetime value estimation | Unidentified transactions cannot be attributed to individual customer lifetime spending. | High |
+| Revenue analysis | Transactions with missing customer identifiers can still contribute to aggregate revenue calculations if otherwise valid. | Low |
+| Revenue forecasting | Missing customer identifiers have limited direct impact on aggregate time-series forecasting. | Low |
+| Product performance analysis | Missing descriptions may reduce product interpretability, although stock codes remain available. | Low |
+| Geographic analysis | Country-level transaction analysis remains possible because country values are complete. | Low |
 
-- Customer segmentation
-- Customer churn prediction
-- Customer lifetime value estimation
-- Revenue analysis
-- Product performance analysis
+#### Potential Selection Bias
+
+Excluding transactions with missing customer identifiers
+may introduce selection bias if unidentified customers
+exhibit different purchasing characteristics from
+identified customers.
+
+For example, differences may exist in:
+
+- Average transaction value.
+- Purchase quantities.
+- Product preferences.
+- Geographic distribution.
+- Seasonal purchasing patterns.
+- Return and cancellation behaviour.
+
+These differences should be investigated before drawing
+conclusions about the broader customer population.
+
+Customer-level analytical findings should therefore be
+interpreted as representative of identifiable customers,
+rather than necessarily representing the entire customer
+population.
 
 ### 5.5 Proposed Treatment
 
-TBD
+Missing values will be addressed using task-specific
+preprocessing strategies rather than applying a universal
+record removal approach.
+
+| Feature | Missing Count | Missing Percentage | Proposed Treatment |
+|---|---:|---:|---|
+| customer_id | 243,007 | 22.76% | Exclude unresolved records from customer-level analytical datasets while retaining eligible transactions for aggregate analysis. |
+| description | 4,382 | 0.41% | Attempt recovery using corresponding stock codes and validated product descriptions. |
+| invoice_id | 0 | 0.00% | No treatment required for missing values. |
+| stock_code | 0 | 0.00% | No treatment required for missing values. |
+| quantity | 0 | 0.00% | No treatment required for missing values. |
+| invoice_date | 0 | 0.00% | No treatment required for missing values. |
+| unit_price | 0 | 0.00% | No treatment required for missing values. |
+| country | 0 | 0.00% | No treatment required for missing values. |
+
+#### Missing Customer Identifiers
+
+Transactions with missing customer identifiers will be
+retained within the original raw data layer.
+
+Before exclusion from customer-level analytical datasets,
+the possibility of recovering missing customer identifiers
+through verified invoice-to-customer relationships will
+be investigated.
+
+Where customer identifiers cannot be reliably recovered,
+affected records will be excluded from:
+
+- Customer segmentation.
+- RFM analysis.
+- Customer churn prediction.
+- Customer lifetime value estimation.
+
+Otherwise valid transactions with missing customer
+identifiers may still be included in:
+
+- Aggregate revenue analysis.
+- Revenue forecasting.
+- Product performance analysis.
+- Geographic transaction analysis.
+- Seasonal trend analysis.
+
+Artificial customer identifiers will not be generated,
+as this could create misleading customer relationships
+and purchasing histories.
+
+#### Missing Product Descriptions
+
+Missing product descriptions will be investigated using
+the corresponding stock_code values.
+
+Where a reliable product description can be established
+from other transactions associated with the same stock
+code, the missing description may be recovered.
+
+However, existing product description inconsistencies
+must be considered before implementing this approach.
+
+Where a description cannot be reliably determined,
+the original missing value will be preserved and an
+appropriate placeholder, such as "Unknown Product",
+may be used for reporting purposes.
+
+#### Missing Value Indicators
+
+Additional indicator features may be introduced during
+preprocessing to improve traceability:
+
+- is_customer_id_missing
+- is_description_missing
+- is_customer_id_recovered
+- is_description_recovered
+
+These indicators will support data quality monitoring,
+preprocessing validation and sensitivity analysis.
 
 ### 5.6 Justification
 
-TBD
+The proposed missing value treatment strategy prioritizes
+data preservation, analytical reliability and the
+mitigation of potential selection bias.
+
+Removing all transactions containing missing customer
+identifiers would result in the exclusion of 243,007
+transaction records, representing 22.76% of the original
+dataset.
+
+Such an approach could unnecessarily reduce the available
+information and potentially distort aggregate revenue,
+product performance and purchasing trend analysis.
+
+Conversely, assigning artificial customer identifiers
+without reliable supporting information could introduce
+incorrect customer relationships and compromise the
+validity of customer-level analytical results.
+
+Missing product descriptions represent a comparatively
+minor completeness issue because product identifiers
+remain available for all transaction records.
+
+Recovering descriptions through validated stock code
+relationships may improve product interpretability
+without unnecessarily excluding transaction records.
+
+Therefore, the selected approach prioritizes:
+
+1. Preservation of original transaction records.
+2. Reliable recovery of missing information where possible.
+3. Task-specific exclusion of unresolved observations.
+4. Prevention of artificial customer relationships.
+5. Mitigation of potential selection bias.
+6. Reproducibility and transparency.
+
+The effectiveness of the selected treatments will be
+evaluated through post-preprocessing validation and
+comparisons between the original and processed datasets.
+
+All implemented missing value treatment decisions will
+be documented in the Data Cleaning Decision Log.
 
 ## 6. Duplicate Record Analysis
 
@@ -153,29 +410,128 @@ TBD
 
 | Metric | Result |
 |---|---:|
-| Total records | TBD |
-| Duplicate groups | TBD |
-| Excess duplicate records | TBD |
-| Duplicate percentage | TBD |
+| Total records | 1,067,371 |
+| Duplicate groups | 32,907 |
+| Records belonging to duplicate groups | 67,242 |
+| Excess duplicate records | 34,335 |
+| Duplicate percentage | 3.22% |
+| Potential records after deduplication | 1,033,036 |
 
 Excess duplicate records are defined as the number of
 identical rows beyond the first occurrence in each group.
 
+The duplicate percentage represents the proportion of
+excess duplicate records relative to the total number
+of transaction records.
+
 ### 6.2 Interpretation
 
-TBD
+The duplicate record assessment identified 32,907 groups
+of identical transaction records, containing a total of
+67,242 observations.
 
-Identical transaction records do not necessarily represent
-erroneous duplicates. Their business context must be
-investigated before removal.
+Of these observations, 34,335 were classified as excess
+duplicate records, representing approximately 3.22%
+of the original dataset.
+
+If all excess duplicate records were removed, the dataset
+would contain 1,033,036 transaction records.
+
+Although the proportion of potential duplicates is
+relatively limited, the absolute number of affected
+records is substantial and may influence downstream
+analytical results.
+
+Potential analytical consequences include:
+
+- Overestimation of revenue.
+- Overestimation of product quantities sold.
+- Inflated customer monetary values.
+- Distorted customer purchasing behaviour.
+- Inaccurate customer lifetime value estimates.
+- Distorted customer segmentation results.
+- Biased predictive model features.
+
+However, identical transaction records do not necessarily
+represent erroneous duplicates. Some observations may
+represent legitimate repeated purchases of identical
+products within the same invoice.
+
+The absence of a unique transaction-line identifier
+limits the ability to conclusively distinguish legitimate
+repeated transactions from erroneous duplicates.
+
+Further investigation is therefore required before
+implementing duplicate removal.
 
 ### 6.3 Proposed Treatment
 
-TBD
+Potential duplicate records will be investigated using
+all eight original dataset features.
+
+The proposed treatment strategy includes:
+
+| Duplicate Category | Proposed Treatment |
+|---|---|
+| Confirmed erroneous duplicates | Retain one occurrence and remove excess records. |
+| Legitimate repeated transaction lines | Retain all observations. |
+| Duplicate cancelled transactions | Investigate and classify according to business context. |
+| Duplicate administrative transactions | Investigate before removal. |
+| Unresolved potential duplicates | Flag and evaluate through sensitivity analysis. |
+
+The following steps will be implemented during preprocessing:
+
+1. Identify exact duplicate groups.
+2. Investigate the characteristics of duplicate records.
+3. Calculate their potential monetary impact.
+4. Evaluate their distribution across customers, products
+   and transaction periods.
+5. Compare analytical results with and without excess
+   duplicate records.
+6. Implement and document the selected treatment.
+7. Perform post-preprocessing validation.
+
+All original transaction records will be preserved
+within the raw data layer.
 
 ### 6.4 Justification
 
-TBD
+The identification of 34,335 excess duplicate records
+highlights a potential data uniqueness concern.
+
+Although these records represent only 3.22% of the
+original dataset, their analytical impact may be
+disproportionately large if they are concentrated
+among high-value transactions, particular customers
+or specific products.
+
+Retaining erroneous duplicates may distort revenue,
+product demand and customer monetary values, reducing
+the reliability of downstream analytical results.
+
+Conversely, automatically removing all identical
+transaction records may introduce information loss
+if some observations represent legitimate business
+transactions.
+
+The proposed treatment therefore prioritizes:
+
+- Data integrity.
+- Information preservation.
+- Business context.
+- Analytical reliability.
+- Mitigation of potential bias.
+- Reproducibility and transparency.
+
+Sensitivity analysis will be used to evaluate the
+impact of alternative duplicate treatment strategies.
+
+The effectiveness of the selected approach will be
+assessed by comparing relevant analytical metrics
+before and after preprocessing.
+
+All implemented decisions will be documented in the
+Data Cleaning Decision Log.
 
 ## 7. Cancelled Transactions and Returns
 
@@ -755,51 +1111,221 @@ preprocessing pipeline will be developed.
 
 ## 16. Post-Preprocessing Validation
 
-This section will be completed after the preprocessing
-pipeline has been implemented.
+This section evaluates the effectiveness of the preprocessing
+pipeline by comparing relevant data quality and business
+metrics before and after cleaning.
+
+The objective is to ensure that preprocessing improves
+data quality without introducing unnecessary information
+loss or unintended analytical bias.
+
+### 16.1 Validation Metrics
 
 | Metric | Before Cleaning | After Cleaning | Change |
 |---|---:|---:|---:|
-| Total records | TBD | TBD | TBD |
+| Total records | 1,067,371 | TBD | TBD |
 | Unique customers | TBD | TBD | TBD |
 | Unique invoices | TBD | TBD | TBD |
-| Missing customer IDs | TBD | TBD | TBD |
-| Duplicate records | TBD | TBD | TBD |
-| Gross sales value | TBD | TBD | TBD |
-| Net transaction value | TBD | TBD | TBD |
+| Missing customer IDs | 243,007 | TBD | TBD |
+| Missing descriptions | 4,382 | TBD | TBD |
+| Excess duplicate records | 34,335 | TBD | TBD |
+| Cancelled transactions | TBD | TBD | TBD |
+| Negative quantities | TBD | TBD | TBD |
+| Zero quantities | TBD | TBD | TBD |
+| Negative prices | TBD | TBD | TBD |
+| Zero prices | TBD | TBD | TBD |
+| Potential numerical outliers | TBD | TBD | TBD |
+| Gross sales value (£) | TBD | TBD | TBD |
+| Net transaction value (£) | TBD | TBD | TBD |
 
-### Records Retained
+### 16.2 Records Retained
 
-TBD
+TBD — To be calculated after preprocessing.
 
-### Records Excluded
+### 16.3 Records Excluded
 
-TBD
+TBD — To be calculated after preprocessing.
 
-### Percentage of Data Retained
+Excluded records will be documented according to their
+respective exclusion reasons.
 
-TBD
+| Exclusion Reason | Records Excluded |
+|---|---:|
+| Erroneous duplicate records | TBD |
+| Confirmed invalid quantities | TBD |
+| Confirmed invalid prices | TBD |
+| Invalid transaction dates | TBD |
+| Unresolved data inconsistencies | TBD |
+| Other exclusions | TBD |
+| Total unique records excluded | TBD |
 
-### Impact of Preprocessing
+### 16.4 Percentage of Data Retained
 
-TBD
+TBD — To be calculated after preprocessing.
+
+Data retention will be calculated as:
+
+$$
+\text{Data Retention Rate} =
+\frac{\text{Retained Original Records}}
+{\text{Original Records}} \times 100
+$$
+
+Retention rates will also be calculated separately
+for task-specific analytical datasets.
+
+### 16.5 Impact of Preprocessing
+
+The impact of preprocessing will be evaluated across
+the following dimensions:
+
+- Data completeness.
+- Data uniqueness.
+- Data validity.
+- Data consistency.
+- Information preservation.
+- Customer population coverage.
+- Revenue preservation.
+- Statistical distribution changes.
+- Potential selection bias.
+- Analytical suitability.
+
+### 16.6 Validation Criteria
+
+The preprocessing pipeline will be considered successful
+when the following criteria have been evaluated:
+
+- [ ] Original raw data remains unchanged.
+- [ ] All preprocessing decisions are documented.
+- [ ] Confirmed erroneous duplicates are addressed.
+- [ ] Missing values are treated according to analytical objectives.
+- [ ] Invalid observations are corrected, flagged or excluded.
+- [ ] Legitimate returns and cancellations are appropriately classified.
+- [ ] Legitimate extreme observations are preserved.
+- [ ] Changes in revenue and transaction values are explainable.
+- [ ] Record exclusions are traceable.
+- [ ] Customer-level datasets contain valid customer identifiers.
+- [ ] Task-specific analytical datasets are validated.
+- [ ] The preprocessing pipeline is reproducible.
+
+The final validation results will be documented after
+the preprocessing pipeline has been implemented.
 
 ## 17. Limitations
 
-- The dataset represents a single online retailer.
+Although the Online Retail II dataset provides a valuable
+foundation for customer intelligence and predictive
+analytics, several limitations must be considered when
+interpreting the analytical results.
+
+### 17.1 Dataset Limitations
+
+- The dataset represents a single online retailer,
+  limiting the generalizability of findings to other
+  retailers and industries.
+
 - The data is historical and may not reflect current
-  consumer behaviour.
-- Customer churn is not explicitly recorded.
-- Missing customer identifiers may introduce selection bias.
-- Transaction records do not capture all factors influencing
-  customer purchasing decisions.
-- Some unusual values cannot be independently verified.
-- Data quality decisions may affect downstream model
-  performance and interpretation.
+  consumer behaviour, market conditions or purchasing
+  preferences.
 
-Additional limitations identified during the assessment:
+- The observation period is limited, restricting the
+  analysis of long-term customer behaviour and lifetime
+  value.
 
-- TBD
+- Transaction records do not capture all factors
+  influencing customer purchasing decisions.
+
+- Customer demographic information is unavailable,
+  limiting the scope of customer profiling.
+
+- Geographic concentration may reduce the
+  representativeness of findings across international
+  markets.
+
+- Product acquisition costs and operational expenses
+  are unavailable, preventing reliable profit-based
+  analysis.
+
+### 17.2 Data Quality Limitations
+
+- A total of 243,007 transaction records (22.76%)
+  contain missing customer identifiers, potentially
+  introducing selection bias in customer-level analysis.
+
+- A total of 4,382 transaction records (0.41%)
+  contain missing product descriptions.
+
+- The dataset contains 34,335 potential excess
+  duplicate records, representing 3.22% of all
+  transaction records.
+
+- The absence of a unique transaction-line identifier
+  limits the ability to conclusively distinguish
+  erroneous duplicates from legitimate repeated
+  transaction lines.
+
+- A total of 1,212 product identifiers are associated
+  with multiple descriptions, affecting 419,803
+  transaction records.
+
+- Extreme numerical observations cannot always be
+  independently verified.
+
+- The business context of certain administrative
+  transactions, adjustments and non-standard
+  identifiers is not explicitly documented.
+
+- The underlying causes of missing values and other
+  data quality issues cannot be conclusively established.
+
+### 17.3 Analytical and Modelling Limitations
+
+- Customer churn is not explicitly recorded and must
+  be operationally defined using purchasing inactivity.
+
+- Different churn definitions may produce different
+  customer classifications and predictive results.
+
+- Customers may have purchasing histories outside
+  the available observation period.
+
+- Customers near the end of the observation period
+  may have insufficient follow-up time for reliable
+  churn classification.
+
+- Customer lifetime value estimates depend on
+  assumptions regarding future purchasing behaviour.
+
+- Revenue-based customer lifetime value estimates
+  should not be interpreted as customer profitability.
+
+- Historical purchasing patterns may not remain
+  consistent over time.
+
+- Preprocessing decisions, feature engineering and
+  model selection may influence downstream analytical
+  results.
+
+- Predictive relationships should not automatically
+  be interpreted as causal relationships.
+
+### 17.4 Methodological Limitations
+
+The data quality assessment relies on statistical
+validation, structural consistency checks and inferred
+business rules.
+
+The original operational systems and supporting business
+documentation are unavailable for independent verification.
+
+Consequently, some observations can only be classified
+as potential data quality issues rather than confirmed
+errors.
+
+These limitations will be considered throughout
+preprocessing, exploratory data analysis, feature
+engineering, predictive modelling and interpretation
+of the final results.
 
 ## 18. Conclusion
 
@@ -812,19 +1338,125 @@ for the intended analytical and predictive modelling tasks.
 
 ## 19. Next Steps
 
-- [ ] Finalize data quality assessment
-- [ ] Implement preprocessing pipeline
-- [ ] Validate cleaned data
-- [ ] Conduct exploratory data analysis
-- [ ] Perform customer feature engineering
+### Phase 1 — Data Acquisition and Understanding
+
+- [x] Define project objectives
+- [x] Acquire dataset
+- [x] Configure PostgreSQL database
+- [x] Implement data ingestion pipeline
+- [x] Import raw transaction records
+- [x] Investigate missing values
+- [x] Investigate potential duplicate records
+- [x] Assess numerical validity
+- [x] Investigate data consistency
+- [ ] Finalize outlier analysis
+- [ ] Finalize data quality issue register
+- [ ] Finalize data cleaning decision log
+- [ ] Finalize data quality assessment report
+
+### Phase 2 — Data Preprocessing
+
+- [ ] Design preprocessing pipeline
+- [ ] Implement missing value treatment
+- [ ] Implement duplicate treatment
+- [ ] Standardize categorical variables
+- [ ] Investigate special transaction codes
+- [ ] Classify returns and cancellations
+- [ ] Address confirmed invalid observations
+- [ ] Implement data quality indicators
+- [ ] Create validated transaction dataset
+- [ ] Create task-specific analytical datasets
+- [ ] Conduct post-preprocessing validation
+- [ ] Document preprocessing results
+
+### Phase 3 — Exploratory Data Analysis
+
+- [ ] Analyse revenue distributions
+- [ ] Analyse purchasing behaviour
+- [ ] Analyse customer characteristics
+- [ ] Analyse product performance
+- [ ] Analyse geographic distributions
+- [ ] Investigate seasonality
+- [ ] Investigate customer retention
+- [ ] Develop business insights
+- [ ] Document exploratory findings
+
+### Phase 4 — Feature Engineering
+
+- [ ] Define customer-level aggregation rules
+- [ ] Develop RFM features
+- [ ] Develop customer behavioural features
+- [ ] Develop temporal features
+- [ ] Develop return and cancellation features
+- [ ] Define churn prediction target
+- [ ] Define prediction and observation windows
+- [ ] Prevent temporal data leakage
+- [ ] Validate engineered features
+
+### Phase 5 — Customer Segmentation
+
 - [ ] Implement RFM analysis
-- [ ] Develop customer segmentation models
-- [ ] Develop predictive machine learning models
+- [ ] Evaluate feature transformations
+- [ ] Implement feature scaling
+- [ ] Develop clustering models
+- [ ] Evaluate clustering performance
+- [ ] Interpret customer segments
+- [ ] Develop segment profiles
+- [ ] Generate business recommendations
+
+### Phase 6 — Predictive Analytics
+
+- [ ] Establish baseline models
+- [ ] Develop customer churn prediction models
+- [ ] Develop customer lifetime value models
+- [ ] Develop revenue forecasting models
+- [ ] Perform temporal model validation
+- [ ] Evaluate model performance
+- [ ] Conduct model explainability analysis
+- [ ] Perform sensitivity analysis
+- [ ] Document modelling results
+
+### Phase 7 — Business Intelligence and Deployment
+
+- [ ] Design analytical dashboard
+- [ ] Implement customer segmentation visualizations
+- [ ] Implement customer churn risk visualizations
+- [ ] Implement customer lifetime value visualizations
+- [ ] Implement revenue forecasting visualizations
+- [ ] Develop actionable business recommendations
+- [ ] Implement dashboard application
+- [ ] Finalize project documentation
+- [ ] Publish portfolio project
 
 ## 20. References
 
-- UCI Machine Learning Repository. Online Retail II Dataset.
-  https://archive.ics.uci.edu/dataset/502/online+retail+ii
+### Dataset
+
+- Chen, D. (2012). Online Retail II [Dataset].
+  UCI Machine Learning Repository.
+  https://doi.org/10.24432/C5CG6D
+
+### Statistical Methods
+
+- Tukey, J. W. (1977).
+  Exploratory Data Analysis.
+  Addison-Wesley.
+
+- Little, R. J. A., & Rubin, D. B. (2019).
+  Statistical Analysis with Missing Data (3rd ed.).
+  Wiley.
+
+- NIST/SEMATECH.
+  e-Handbook of Statistical Methods.
+  https://www.itl.nist.gov/div898/handbook/
+
+### Methodological Framework
+
+- Chapman, P., Clinton, J., Kerber, R., Khabaza, T.,
+  Reinartz, T., Shearer, C., & Wirth, R. (2000).
+  CRISP-DM 1.0: Step-by-Step Data Mining Guide.
+
+### Technical Documentation
 
 - PostgreSQL Documentation.
   https://www.postgresql.org/docs/
@@ -832,4 +1464,17 @@ for the intended analytical and predictive modelling tasks.
 - pandas Documentation.
   https://pandas.pydata.org/docs/
 
-- CRISP-DM: Cross-Industry Standard Process for Data Mining.
+- NumPy Documentation.
+  https://numpy.org/doc/
+
+- Matplotlib Documentation.
+  https://matplotlib.org/stable/
+
+- Seaborn Documentation.
+  https://seaborn.pydata.org/
+
+- SQLAlchemy Documentation.
+  https://docs.sqlalchemy.org/
+
+- Scikit-learn Documentation.
+  https://scikit-learn.org/stable/

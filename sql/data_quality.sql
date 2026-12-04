@@ -485,3 +485,55 @@ GROUP BY
     b.upper_bound
 
 ORDER BY b.feature;
+
+# Query to check for duplicate records in the raw_transactions table and calculate the percentage of duplicates
+WITH duplicate_groups AS (
+    SELECT
+        invoice_id,
+        stock_code,
+        description,
+        quantity,
+        invoice_date,
+        unit_price,
+        customer_id,
+        country,
+        COUNT(*) AS occurrences
+    FROM public.raw_transactions
+    GROUP BY
+        invoice_id,
+        stock_code,
+        description,
+        quantity,
+        invoice_date,
+        unit_price,
+        customer_id,
+        country
+    HAVING COUNT(*) > 1
+),
+
+duplicate_summary AS (
+    SELECT
+        COUNT(*) AS duplicate_groups,
+        COALESCE(SUM(occurrences - 1), 0)
+            AS excess_duplicate_records
+    FROM duplicate_groups
+),
+
+total_summary AS (
+    SELECT COUNT(*) AS total_records
+    FROM public.raw_transactions
+)
+
+SELECT
+    t.total_records,
+    d.duplicate_groups,
+    d.excess_duplicate_records,
+
+    ROUND(
+        100.0 * d.excess_duplicate_records
+        / NULLIF(t.total_records, 0),
+        2
+    ) AS duplicate_percentage
+
+FROM total_summary t
+CROSS JOIN duplicate_summary d;
