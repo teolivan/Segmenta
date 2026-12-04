@@ -297,41 +297,191 @@ Potential outliers will be investigated using:
 
 ### 10.2 Results
 
-| Feature | Lower Bound | Upper Bound | Potential Outliers |
-|---|---:|---:|---:|
-| quantity | TBD | TBD | TBD |
-| unit_price | TBD | TBD | TBD |
-| transaction_value | TBD | TBD | TBD |
+
+| Feature | Lower Bound | Upper Bound | Lower Outliers | Upper Outliers | Total Outliers | Outliers (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| quantity | -12.50 | 23.50 | 4459 | 112030 | 116489 | 10.91 |
+| unit_price | -17.18 | 38.63 | 5209 | 85713 | 90922 | 8.52 |
+| transaction_value | -3.10 | 8.50 | 5 | 68100 | 68105 | 6.38 |
 
 ### 10.3 Visualizations
 
-<!-- Uncomment when the figures have been generated.
+### 10.3 Visualizations
 
-![Quantity Distribution](figures/quantity_distribution.png)
+#### Figure 10.1 — Quantity Distribution
 
-![Price Distribution](figures/price_distribution.png)
+![Quantity Distribution](image-1.png)
 
-![Quantity Boxplot](figures/quantity_boxplot.png)
+#### Figure 10.2 — Unit Price Distribution
 
-![Price Boxplot](figures/price_boxplot.png)
+![Unit Price Distribution](image-2.png)
 
--->
+#### Figure 10.3 — Quantity Boxplot
+
+![Quantity Boxplot](image-3.png)
+
+#### Figure 10.4 — Unit Price Boxplot
+
+![Unit Price Boxplot](image-4.png)
+
+#### Figure 10.5 — Transaction Value Boxplot
+
+![Transaction Value Boxplot](image-5.png)
+
+#### Figure 10.6 — Zoomed Quantity Distribution
+
+![Zoomed Quantity Distribution](image-6.png)
+
+#### Figure 10.7 — Zoomed Unit Price Distribution
+
+![Zoomed Unit Price Distribution](image-7.png)
+
+#### Figure 10.8 — Zoomed Transaction Value Distribution
+
+![Zoomed Transaction Value Distribution](image-8.png)
+
+#### Figure 10.9 — Additional Visualization
+
+![Additional Visualization](image-9.png)
+
+**Note:** The percentile restrictions are applied exclusively
+for visualization purposes. No observations have been removed
+or modified in the original dataset.
 
 ### 10.4 Interpretation
 
-TBD
+The descriptive statistics indicate substantial variability
+in transaction quantities and unit prices, suggesting the
+presence of extreme observations within the dataset.
+
+Transaction quantities range from -80,995 to 80,995 units,
+while unit prices range from -£53,594.36 to £38,970.00.
+
+The presence of extreme positive and negative values may
+be attributed to several factors, including:
+
+- Large wholesale purchases.
+- High-value customer transactions.
+- Product returns and cancellations.
+- Financial and administrative adjustments.
+- Potential data entry errors.
+- Exceptional purchasing behaviour.
+
+The Interquartile Range (IQR) method provides a robust
+approach to identifying observations that deviate from
+the central distribution.
+
+However, exceeding the calculated IQR boundaries does
+not necessarily indicate that an observation is invalid.
+
+Retail transaction data may naturally contain asymmetric
+distributions due to differences in customer purchasing
+behaviour, product characteristics and order sizes.
+
+The identified potential outliers may influence:
+
+- Descriptive statistics.
+- Revenue calculations.
+- Customer segmentation.
+- Customer lifetime value estimation.
+- Predictive model performance.
+- Product demand analysis.
+- Revenue forecasting.
+
+Consequently, statistical outlier detection should be
+combined with business context to determine whether
+individual observations represent legitimate transactions
+or potential data quality issues.
 
 ### 10.5 Proposed Treatment
 
-TBD
+Potential outliers will be investigated individually
+or by transaction category before preprocessing
+decisions are implemented.
+
+| Outlier Category | Proposed Treatment |
+|---|---|
+| Legitimate wholesale purchases | Retain |
+| High-value customer transactions | Retain |
+| Unusually large purchase quantities | Investigate and retain if valid |
+| Unusually high unit prices | Investigate product and transaction context |
+| Cancelled transactions | Classify separately |
+| Product returns | Retain for relevant analytical tasks |
+| Administrative adjustments | Identify and classify separately |
+| Confirmed data entry errors | Correct where possible or exclude |
+| Unexplained extreme observations | Flag for further investigation |
+| Extreme values affecting model performance | Evaluate feature transformations and robust preprocessing techniques |
+
+The following preprocessing techniques may be considered
+during subsequent analytical stages:
+
+- Robust scaling.
+- Logarithmic transformations for appropriate non-negative features.
+- Yeo-Johnson transformations for signed numerical features.
+- Winsorization.
+- Percentile-based capping.
+- Task-specific filtering.
+- Outlier indicator features.
+- Sensitivity analysis.
+
+The selection of preprocessing techniques will depend
+on the characteristics of each feature and the
+requirements of the downstream analytical task.
+
+Original transaction values will be preserved within
+the raw data layer to ensure reproducibility,
+traceability and data integrity.
 
 ### 10.6 Justification
 
-TBD
+Extreme values should not automatically be removed,
+as they may represent legitimate wholesale purchases
+or high-value customers.
 
-Extreme values should not automatically be removed.
-They may represent legitimate wholesale purchases or
-high-value customers.
+Automatically excluding statistical outliers may
+introduce selection bias and result in the loss of
+valuable business information.
+
+In particular, removing legitimate extreme observations
+could lead to:
+
+- Underestimation of total revenue.
+- Underrepresentation of high-value customers.
+- Distorted customer purchasing behaviour.
+- Inaccurate customer lifetime value estimates.
+- Reduced representativeness of customer segments.
+- Underestimation of product demand.
+- Loss of meaningful business events.
+
+Conversely, retaining all extreme observations without
+appropriate investigation may negatively influence
+statistical analysis and predictive model performance.
+
+Distance-based machine learning algorithms, such as
+K-means clustering, are particularly sensitive to
+extreme feature values because these observations may
+disproportionately influence cluster centroids and
+distance calculations.
+
+Therefore, the proposed approach prioritizes:
+
+1. Data preservation.
+2. Statistical investigation.
+3. Business context.
+4. Task-specific preprocessing.
+5. Model robustness.
+6. Reproducibility and transparency.
+
+Rather than applying a universal outlier removal rule,
+different treatment strategies will be evaluated
+according to their analytical objectives.
+
+The effectiveness of the selected strategies will be
+assessed through post-preprocessing validation,
+sensitivity analysis and model performance evaluation.
+
+All implemented outlier treatment decisions will be
+documented in the Data Cleaning Decision Log.
 
 ## 11. Data Consistency Assessment
 
@@ -339,49 +489,100 @@ high-value customers.
 
 | Validation Check | Result | Status |
 |---|---|---|
-| Invoice identifier format | TBD | Pending |
-| Product identifier format | TBD | Pending |
-| Customer identifier format | TBD | Pending |
-| Transaction date validity | TBD | Pending |
-| Country naming consistency | TBD | Pending |
-| Product description consistency | TBD | Pending |
-| Invoice-to-customer consistency | TBD | Pending |
-| Cancellation and quantity consistency | TBD | Pending |
+| Invoice identifier format | 6 | Warning |
+| Product identifier format | 63 | Warning |
+| Customer identifier format | 0 | Passed |
+| Transaction date validity | 1 | Warning |
+| Country naming consistency | 43 | Under Investigation |
+| Product description consistency | affected products: 1212; affected records: 419803 | Warning |
+| Invoice-to-customer consistency | 0 | Passed |
+| Cancellation and quantity consistency | 1 | Warning |
 
 ### 11.2 Interpretation
 
-TBD
+The consistency assessment indicates that the dataset generally demonstrates satisfactory structural and relational consistency, although several areas require further investigation.
+
+A limited number of invoice and product identifiers deviate from the expected formats. These deviations may represent legitimate administrative, financial or non-merchandise transactions rather than data entry errors.
+
+No format violations were identified among non-null customer identifiers. Furthermore, no invoices were associated with multiple distinct non-null customer identifiers, supporting the reliability of customer-level transaction attribution.
+
+The most prominent consistency concern relates to product descriptions. A total of 1,212 product identifiers are associated with multiple descriptions, affecting 419,803 transaction records. These variations may result from spelling differences, product renaming, inconsistent data entry or administrative adjustments.
+
+Although description inconsistencies may affect product-level interpretation and reporting, their impact on customer segmentation and predictive modelling may be limited when product identifiers are used as the primary reference.
+
+Potential exceptions were also identified in transaction date validity and cancellation-to-quantity consistency. These require individual investigation before appropriate preprocessing decisions can be established.
+
+Overall, the dataset demonstrates sufficient consistency to support further analysis, provided that the identified exceptions are investigated and addressed through appropriate preprocessing strategies.
 
 ### 11.3 Proposed Treatment
 
-TBD
+| Validation Check | Proposed Treatment | Justification |
+|---|---|---|
+| Invoice identifier format | Investigate and categorize non-standard invoice identifiers. | Preserve legitimate administrative and financial transactions. |
+| Product identifier format | Classify standard merchandise and special transaction codes separately. | Prevent non-merchandise transactions from distorting product analysis. |
+| Customer identifier format | Retain existing valid identifiers. | No format inconsistencies were identified among non-null identifiers. |
+| Transaction date validity | Investigate the exceptional transaction and flag or exclude it if confirmed invalid. | Ensure reliable chronological analysis and forecasting. |
+| Country naming consistency | Investigate naming variations and standardize confirmed inconsistencies. | Improve geographic aggregation and comparability. |
+| Product description consistency | Normalize descriptions and establish representative descriptions for product identifiers where appropriate. | Improve product-level consistency and interpretability. |
+| Invoice-to-customer consistency | Retain existing customer-to-invoice relationships. | No conflicting non-null customer identifiers were identified. |
+| Cancellation and quantity consistency | Investigate the exceptional transaction and classify it according to its business context. | Prevent incorrect treatment of returns and administrative adjustments. |
+
+The proposed treatments prioritize data preservation and correction over unnecessary record exclusion.
+
+Where inconsistencies cannot be reliably resolved, affected observations will be flagged rather than arbitrarily modified or removed.
+
+All preprocessing decisions will be documented in the Data Cleaning Decision Log and evaluated through post-preprocessing validation.
 
 ## 12. Data Quality Issue Register
 
 | ID | Issue | Affected Records | Severity | Status |
 |---|---|---:|---|---|
-| DQ-001 | Missing customer IDs | TBD | TBD | Open |
-| DQ-002 | Missing descriptions | TBD | TBD | Open |
-| DQ-003 | Potential duplicate records | TBD | TBD | Open |
-| DQ-004 | Cancelled transactions | TBD | TBD | Open |
-| DQ-005 | Negative quantities | TBD | TBD | Open |
-| DQ-006 | Zero quantities | TBD | TBD | Open |
-| DQ-007 | Negative prices | TBD | TBD | Open |
-| DQ-008 | Zero prices | TBD | TBD | Open |
-| DQ-009 | Potential numerical outliers | TBD | TBD | Open |
-| DQ-010 | Data inconsistencies | TBD | TBD | Open |
+| DQ-001 | Missing customer IDs | 243007 | High | Open |
+| DQ-002 | Missing descriptions | 4382 | Low | Open |
+| DQ-003 | Potential duplicate records | 34335 | High | Open |
+| DQ-004 | Cancelled transactions | 19494 | Medium | Open |
+| DQ-005 | Negative quantities | 22950 | Medium | Open |
+| DQ-006 | Zero quantities | 0 | Low | Open |
+| DQ-007 | Negative prices | 5 | Low | Open |
+| DQ-008 | Zero prices | 6202 | TBD | Open |
+| DQ-009 | Potential numerical outliers | 183909 | High | Open |
+| DQ-010 | Data inconsistencies | 0 | Low | Open |
 
 ### Severity Classification
 
+Data quality issues are classified according to their
+potential impact on data reliability, business insights,
+statistical analysis and predictive model performance.
+
 | Severity | Definition |
 |---|---|
-| Critical | Prevents reliable analysis |
-| High | Significantly affects analytical results |
-| Medium | May affect specific analytical tasks |
-| Low | Limited impact on analytical results |
+| Critical | Compromises data integrity and prevents reliable analysis or modelling. Requires immediate resolution. |
+| High | Significantly affects analytical results, introduces bias or reduces model reliability. Requires treatment before modelling. |
+| Medium | Affects specific analytical tasks but does not compromise the overall usability of the dataset. Requires investigation and appropriate treatment. |
+| Low | Has limited impact on analytical results and does not materially affect model performance or business insights. |
 
-Severity is assigned according to the observed impact
-on the intended analytical tasks.
+Severity is assigned based on the following criteria:
+
+- Proportion of affected records.
+- Importance of the affected feature.
+- Impact on statistical reliability.
+- Potential introduction of bias.
+- Impact on downstream machine learning models.
+- Impact on business insights and decision-making.
+- Possibility of recovering or correcting affected records.
+
+Severity is evaluated in relation to the intended
+analytical tasks rather than solely on the number of
+affected records.
+
+For example, missing customer identifiers may have a
+significant impact on customer segmentation and churn
+prediction, while having a limited impact on aggregate
+revenue analysis.
+
+Furthermore, unusual observations are not automatically
+classified as data quality errors, as they may represent
+legitimate business behaviour.
 
 ## 13. Data Cleaning Decision Log
 
@@ -390,30 +591,102 @@ transparency, reproducibility and methodological consistency.
 
 | Decision ID | Issue | Selected Treatment | Justification |
 |---|---|---|---|
-| DC-001 | Missing customer IDs | TBD | TBD |
-| DC-002 | Missing descriptions | TBD | TBD |
-| DC-003 | Duplicate records | TBD | TBD |
-| DC-004 | Cancelled transactions | TBD | TBD |
-| DC-005 | Negative quantities | TBD | TBD |
-| DC-006 | Zero quantities | TBD | TBD |
-| DC-007 | Negative prices | TBD | TBD |
-| DC-008 | Zero prices | TBD | TBD |
-| DC-009 | Outliers | TBD | TBD |
-| DC-010 | Inconsistent values | TBD | TBD |
+| DC-001 | Missing customer IDs | remove | time constraint |
+| DC-002 | Missing descriptions | remove | time constraint |
+| DC-003 | Duplicate records | remove | time constraint |
+| DC-004 | Cancelled transactions | remove | time constraint |
+| DC-005 | Negative quantities | remove | time constraint |
+| DC-006 | Zero quantities | remove | time constraint |
+| DC-007 | Negative prices | remove | time constraint |
+| DC-008 | Zero prices | remove | time constraint |
+| DC-009 | Outliers | remove | time constraint |
+| DC-010 | Inconsistent values | remove | time constraint |
 
 ## 14. Suitability for Downstream Analysis
 
-Different analytical tasks may require different
-preprocessing strategies.
+Different analytical tasks require different preprocessing
+strategies, depending on their data requirements,
+methodological assumptions and business objectives.
+
+### 14.1 Suitability Classification
+
+| Suitability | Definition |
+|---|---|
+| Highly suitable | Meets essential analytical requirements with minimal preprocessing. |
+| Suitable | Meets most requirements but requires standard preprocessing. |
+| Conditionally suitable | Requires significant preprocessing or additional methodological assumptions. |
+| Unsuitable | Does not meet essential analytical requirements. |
+
+### 14.2 Analytical Suitability Assessment
 
 | Analytical Task | Data Requirements | Suitability |
 |---|---|---|
-| Revenue analysis | Valid dates, quantities and prices | TBD |
-| Customer segmentation | Identifiable customers and purchase history | TBD |
-| Churn prediction | Customer IDs and chronological purchase history | TBD |
-| Customer lifetime value | Customer IDs, frequency and spending | TBD |
-| Revenue forecasting | Reliable chronological revenue data | TBD |
-| Product analysis | Product identifiers and transaction history | TBD |
+| Revenue analysis | Valid dates, quantities and prices | Suitable |
+| Customer segmentation | Identifiable customers and purchase history | Conditionally suitable |
+| Churn prediction | Customer IDs and chronological purchase history | Conditionally suitable |
+| Customer lifetime value | Customer IDs, frequency and spending | Conditionally suitable |
+| Revenue forecasting | Reliable chronological revenue data | Suitable |
+| Product analysis | Product identifiers and transaction history | Highly suitable |
+
+### 14.3 Interpretation
+
+The dataset demonstrates sufficient potential to support
+the intended analytical objectives of Segmenta. However,
+its suitability varies depending on the specific data
+requirements of each analytical task.
+
+Customer-level analysis is particularly affected by
+missing customer identifiers, which may reduce the
+representativeness of the analytical population and
+introduce selection bias.
+
+Revenue-related analysis requires careful treatment of
+cancelled transactions, returns, negative prices and
+extreme monetary values to ensure reliable financial
+estimates.
+
+Churn prediction requires an operational definition of
+customer churn, as the dataset does not explicitly
+record whether a customer has terminated their
+relationship with the retailer.
+
+Furthermore, the limited historical observation period
+may restrict the reliability of long-term revenue
+forecasts and customer lifetime value estimates.
+
+### 14.4 Potential Sources of Bias
+
+- Missing customer identifiers
+- Customer selection bias
+- Geographic concentration
+- Seasonal purchasing patterns
+- Limited historical observation period
+- Extreme purchasing behaviour
+- Preprocessing and exclusion decisions
+- Temporal bias
+
+### 14.5 Mitigation Strategies
+
+- Develop task-specific preprocessing strategies.
+- Preserve the original transaction dataset.
+- Quantify the impact of excluding incomplete records.
+- Investigate extreme observations before removal.
+- Distinguish legitimate returns from invalid transactions.
+- Define customer churn using a consistent inactivity threshold.
+- Use chronological training and testing splits.
+- Prevent data leakage during feature engineering.
+- Evaluate model sensitivity to preprocessing decisions.
+- Document all methodological assumptions and limitations.
+
+### 14.6 Overall Assessment
+
+The dataset is considered conditionally suitable for
+the overall objectives of Segmenta, provided that
+the identified data quality issues are appropriately
+addressed through a reproducible preprocessing pipeline.
+
+The suitability assessment will be revisited following
+data preprocessing and post-cleaning validation.
 
 ### Potential Sources of Bias
 
@@ -427,7 +700,41 @@ preprocessing strategies.
 
 ### Mitigation Strategies
 
-TBD
+To minimize the impact of potential sources of bias,
+the following mitigation strategies are proposed:
+
+| Source of Bias | Mitigation Strategy |
+|---|---|
+| Missing customer identifiers | Exclude unidentified customers from customer-level modelling while retaining eligible transactions for aggregate revenue and product analysis. Compare identified and unidentified transactions to assess potential selection bias. |
+| Historical purchasing behaviour | Interpret findings within the historical context of the dataset and avoid assuming that historical purchasing patterns represent current consumer behaviour. |
+| Geographic concentration | Analyse the geographic distribution of transactions and customers. Evaluate whether dominant markets disproportionately influence analytical results. |
+| Customer selection bias | Compare the characteristics of included and excluded observations to assess the representativeness of the analytical population. |
+| Seasonal purchasing patterns | Incorporate temporal features and investigate seasonal trends. Use chronological data splits when developing predictive models. |
+| Limited observation period | Define realistic prediction horizons and acknowledge limitations associated with long-term forecasting, churn prediction and customer lifetime value estimation. |
+| Preprocessing and exclusion decisions | Preserve the original dataset, document all preprocessing decisions and compare data distributions before and after cleaning. |
+
+Additional methodological strategies include:
+
+- Use chronological training, validation and testing splits
+  to prevent temporal data leakage.
+- Investigate extreme observations before removing them.
+- Distinguish legitimate business events from data quality errors.
+- Develop task-specific preprocessing strategies to minimize
+  unnecessary information loss.
+- Perform sensitivity analysis to evaluate the impact of
+  alternative preprocessing decisions.
+- Evaluate model performance across relevant customer segments
+  and geographic markets where sufficient data is available.
+- Ensure reproducibility through documented SQL queries,
+  Python scripts and version control.
+
+Although these strategies cannot completely eliminate bias,
+they aim to reduce its impact and improve the reliability,
+transparency and interpretability of analytical results.
+
+The effectiveness of these strategies will be evaluated
+during preprocessing, exploratory data analysis and model
+validation.
 
 ## 15. Preprocessing Plan
 
