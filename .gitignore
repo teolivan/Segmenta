@@ -1,5 +1,15 @@
+# Virtual environment
 .venv/
-__pycache__/
-.ipynb_checkpoints/
+
+# Database credentials
 .env
+
+# Python cache
+__pycache__/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local datasets
 data/raw/
+data/processed/
